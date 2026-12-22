@@ -52,6 +52,7 @@ import {
   type Label,
 } from "./catalog";
 import redacted from "./redacted.json";
+import { mapPosition } from "./map";
 import "./style.css";
 
 const contactEmail = "aksenenokdanil@gmail.com";
@@ -603,20 +604,23 @@ function Atlas({ open }: Open) {
     <section className="split">
       <div className="map panel">
         <div className="geo">
-          <img src="./places.svg" alt="" />
-          {places.map((q, i) => (
-            <button
-              onClick={() => S(i)}
-              key={q.name}
-              className={"pin pin" + i + (selected === i ? " current" : "")}
-              style={{
-                top: ((59 - q.lat) / 14) * 100 + "%",
-                left: ((q.lon - 11) / 31) * 100 + "%",
-              }}
-            >
-              {q.name}
-            </button>
-          ))}
+          <img src="./places.svg?v=2" alt="" />
+          {places.map((q, i) => {
+            const { x, y } = mapPosition(q.lon, q.lat);
+            return (
+              <button
+                onClick={() => S(i)}
+                key={q.name}
+                className={"pin pin" + i + (selected === i ? " current" : "")}
+                style={{
+                  top: y * 100 + "%",
+                  left: x * 100 + "%",
+                }}
+              >
+                {q.name}
+              </button>
+            );
+          })}
         </div>
         <div className="guide">{l("mapNote")} Natural Earth</div>
       </div>

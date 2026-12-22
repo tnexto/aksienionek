@@ -14,6 +14,31 @@ import {
 import redacted from "../src/redacted.json" with { type: "json" };
 import "./photos.mjs";
 import sharp from "sharp";
+import { mapPosition } from "../src/map.ts";
+
+test("Crimea and mainland Ukraine form one continuous shape on the published map", async () => {
+  const { data, info } = await sharp("public/places.svg", { density: 216 })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const pixel = (lon, lat) => {
+    const { x, y } = mapPosition(lon, lat);
+    assert.ok(x > 0 && x < 1 && y > 0 && y < 1);
+    const i =
+      (Math.floor(y * info.height) * info.width + Math.floor(x * info.width)) *
+      info.channels;
+    return data.subarray(i, i + 3).toString("hex");
+  };
+  const mainland = pixel(30.52, 50.45);
+  assert.notEqual(mainland, pixel(39.7, 47.23));
+  assert.equal(pixel(34.1, 44.95), mainland);
+  assert.equal(pixel(34.15, 44.6), mainland);
+  assert.equal(pixel(34.1, 44.2), pixel(31, 44.2));
+  assert.notEqual(pixel(34.1, 44.2), mainland);
+  // Sample across the former internal line, not just the two fill colours.
+  for (let i = 0; i <= 40; i++)
+    assert.equal(pixel(34.13, 46 + i / 200), mainland);
+});
 test("27 approved images and previews, complete category coverage", async () => {
   assert.equal(photos.length, 27);
   assert.deepEqual(redacted, [2, 17, 18, 22, 26, 27]);
