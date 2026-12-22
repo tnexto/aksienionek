@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+const server = await preview({
+  base: "/aksienionek/",
+  preview: { host: "127.0.0.1", port: 4178 },
+});
+let browser;
+try {
+  browser = await chromium.launch({ channel: "chrome", headless: true });
+  const failures = [];
+  const page = await browser.newPage({ locale: "ru-RU" });
+  page.setDefaultTimeout(5000);
+  page.on("pageerror", (e) => failures.push(e.message));
+  page.on("response", (r) => {
+    if (r.status() >= 400) failures.push(r.url());
+  });
+  const check = async () =>
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+      "Overflow: " + page.url(),
+    );
+  await page.goto(server.resolvedUrls.local[0] + "#tree/piotr");
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 880 });
+    for (const lang of ["pl", "uk", "ru"]) {
+      await page.selectOption(".lang select", lang);
+      await page.locator('html[lang="' + lang + '"]').waitFor();
+      assert.equal(
+        await page.locator(".lang span").innerText(),
+        lang.toUpperCase(),
+      );
+      const contact = page.locator("footer a");
+      assert.equal(await contact.innerText(), "aksenenokdanil@gmail.com");
+      assert.equal(
+        await contact.getAttribute("href"),
+        "mailto:aksenenokdanil@gmail.com",
+      );
+      const expected = lang === "pl" ? "Аксенёнок" : "Аксеньонок";
+      assert.equal(
+        await page.locator(".brand").innerText(),
+        lang === "pl" ? "Aksienionek" : "Аксеньонок",
+      );
+      for (const tab of ["tree", "time", "map", "questions", "docs"]) {
+        await page.locator('nav a[href="#' + tab + '"]').click();
+        await page
+          .locator('nav a[aria-current][href="#' + tab + '"]')
+          .waitFor();
+        await check();
+        if (tab === "tree") {
+          assert.equal(await page.locator(".node").count(), 12);
+          assert.equal(
+            await page
+              .locator('[data-edge="antoni-jan"]')
+              .getAttribute("stroke-dasharray"),
+            null,
+          );
+          assert.equal(
+            await page
+              .locator('[data-edge="jan-adam"]')
+              .getAttribute("stroke-dasharray"),
+            "6 5",
+          );
+          const marker = page.locator(".kinship");
+          assert.equal(
+            await marker.innerText(),
+            {
+              ru: "Предполагаемое родство",
+              pl: "Przypuszczalne pokrewieństwo",
+              uk: "Ймовірна спорідненість",
+            }[lang],
+          );
+          assert.equal(await marker.getAttribute("href"), "#questions");
+          assert.equal(
+            await page.locator('a[href="#tree/genrik"] small').textContent(),
+            expected,
+          );
+          assert.equal(
+            await page.locator(".node.active strong").textContent(),
+            "Piotr",
+          );
+        }
+        if (tab === "time") {
+          assert.ok(
+            (await page.locator(".timeline").innerText()).includes(
+              "Генрик Петрович " + expected,
+            ),
+          );
+        }
+        if (tab === "map") await page.locator(".pin2").click();
+      }
+    }
+  }
+  await page.fill("input", "Аксеньонок");
+  await page.locator('.scan img[src$="/27.webp"]').waitFor();
+  await page.fill("input", "27");
+  assert.equal(await page.locator(".scan").count(), 1);
+  await page.locator(".scan").click();
+  await page.locator("dialog img").waitFor();
+  assert.equal(
+    await page.locator("dialog .privacy-note").textContent(),
+    "Часть данных скрыта",
+  );
+  await page.keyboard.press("ArrowRight");
+  await page.locator('dialog img[src$="/1.jpg"]').waitFor();
+  assert.equal(await page.locator("dialog .privacy-note").count(), 0);
+  await page.keyboard.press("Escape");
+  await page.locator("dialog").waitFor({ state: "detached" });
+  await page.locator('nav a[href="#tree"]').click();
+  await page.selectOption(".picker select", "1");
+  await page.locator('a.active[href="#tree/jan"]').waitFor();
+  await page.locator(".kinship-note").waitFor();
+  await page.locator(".kinship").click();
+  await page.locator(".questions").waitFor();
+  await page.goBack();
+  await page.locator('a.active[href="#tree/jan"]').waitFor();
+  await page.selectOption(".lang select", "pl");
+  await page.reload();
+  await page.locator('html[lang="pl"] .node.active').waitFor();
+  assert.equal(await page.locator(".node.active strong").textContent(), "Jan");
+  await page.selectOption(".picker select", "2");
+  await page.locator('a[href="#tree/walenty"]').waitFor();
+  assert.equal(await page.locator(".node").count(), 3);
+  assert.equal(await page.locator(".kinship").count(), 0);
+  assert.deepEqual(failures, []);
+  console.log(
+    "Passed subpath, 3 locales, 4 widths, 5 sections, gallery and branch checks",
+  );
+} finally {
+  await browser?.close();
+  await server.close();
+}
