@@ -16,8 +16,7 @@ import "./photos.mjs";
 import sharp from "sharp";
 test("27 approved images and previews, complete category coverage", async () => {
   assert.equal(photos.length, 27);
-  assert.equal(new Set(redacted).size, 18);
-  assert.ok([2, 17, 18, 20, 22, 23, 26, 27].every((n) => redacted.includes(n)));
+  assert.deepEqual(redacted, [2, 17, 18, 22, 26, 27]);
   assert.equal(people.find((p) => p.id === "genrik").born, undefined);
   assert.equal(events.find((e) => e[2].includes(27))[0], "1951");
   assert.deepEqual(

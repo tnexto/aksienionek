@@ -244,9 +244,9 @@ export const people: Person[] = [
     alias: "Петр Адамович Аксененок · Aksionionek · Aksiemionek · Aksjemionek",
     docs: [14, 3, 7, 1, 2, 12, 15, 24, 27, 5, 8, 9, 13],
     info: t(
-      "В польской военной книжке указаны родители Adam и Aniela. Родной язык — белорусский.",
-      "W polskiej książeczce wojskowej podano imiona rodziców Adam i Aniela oraz język ojczysty białoruski.",
-      "У польській військовій книжці вказані батьки Adam та Aniela. Рідна мова — білоруська.",
+      "В польской военной книжке указаны родители Adam и Aniela, белорусский родной язык и римско-католическое вероисповедание.",
+      "Polska książeczka wojskowa podaje imiona rodziców Adam i Aniela, język ojczysty białoruski i wyznanie rzymskokatolickie.",
+      "У польській військовій книжці вказані батьки Adam та Aniela, рідна мова білоруська й римо-католицьке віросповідання.",
     ),
   },
   {
@@ -373,9 +373,9 @@ export const photos = [
     "Польський паспорт, обкладинка",
   ),
   t(
-    "Польский паспорт, первая страница",
-    "Polski paszport, pierwsza strona",
-    "Польський паспорт, перша сторінка",
+    "Паспорт и место жительства",
+    "Paszport i miejsce zamieszkania",
+    "Паспорт і місце проживання",
   ),
   t(
     "Второй снимок паспорта",
@@ -397,7 +397,11 @@ export const photos = [
     "Akt ślubu, okładka",
     "Свідоцтво про шлюб, обкладинка",
   ),
-  t("Регистрация брака", "Rejestracja małżeństwa", "Реєстрація шлюбу"),
+  t(
+    "Регистрация брака, акт № 84",
+    "Rejestracja małżeństwa, akt nr 84",
+    "Реєстрація шлюбу, акт № 84",
+  ),
   t(
     "Воинский учёт и обмундирование",
     "Ewidencja wojskowa i umundurowanie",
@@ -413,7 +417,11 @@ export const photos = [
     "Prawo do ziemi w powiecie lwóweckim",
     "Право на землю в повіті Lwówek",
   ),
-  t("Венчание в Браславе", "Ślub w Brasławiu", "Вінчання в Браславі"),
+  t(
+    "Венчание в Браславе, акт № 58",
+    "Ślub w Brasławiu, akt nr 58",
+    "Вінчання в Браславі, акт № 58",
+  ),
   t(
     "Портрет юноши и записка",
     "Portret młodzieńca i notatka",
@@ -425,7 +433,11 @@ export const photos = [
     "Конверт до Chmieleń",
   ),
   t("Оборот авиаконверта", "Rewers koperty lotniczej", "Зворот авіаконверта"),
-  t("Свидетельство о смерти", "Akt zgonu", "Свідоцтво про смерть"),
+  t(
+    "Свидетельство о смерти, акт № 75",
+    "Akt zgonu nr 75",
+    "Свідоцтво про смерть, акт № 75",
+  ),
   t(
     "Сберегательная книжка, обложка",
     "Książeczka oszczędnościowa, okładka",
@@ -497,9 +509,9 @@ export const questions = [
       "У записі 1933 року наречений — Aleksander Kołodyński. Нареченій Anna 25 років, батьки — Jan і Michalina. Імовірне прізвище — Łukianiecówna. У 1959 році записано Анна Ивановна Колодынская, 1908 року народження.",
     ),
     ask: t(
-      "Известна ли в семье девичья фамилия Анны? Стоит сверить запись о рождении в Шаурах с записью о венчании 1933 года.",
-      "Czy rodzina zna nazwisko panieńskie Anny? Warto porównać akt urodzenia we wsi Szaury z aktem ślubu z 1933 roku.",
-      "Чи знає родина дівоче прізвище Анни? Варто звірити запис про народження в Шаурах ііз записом про вінчання 1933 року.",
+      "Известна ли в семье девичья фамилия Анны? Стоит сверить запись о рождении в Шаурах с полным текстом акта № 58.",
+      "Czy rodzina zna nazwisko panieńskie Anny? Warto porównać akt urodzenia we wsi Szaury z pełnym aktem ślubu nr 58.",
+      "Чи знає родина дівоче прізвище Анни? Варто звірити запис про народження в Шаурах із повним текстом акта № 58.",
     ),
     refs: [],
     docs: [16, 12, 20],
@@ -547,9 +559,9 @@ export const events = [
   [
     "1909-07-25",
     t(
-      "В Детковцах родился Piotr Aksienionek. Рождение зарегистрировали на следующий день.",
-      "W Dziatkowcach urodził się Piotr Aksienionek. Narodziny zarejestrowano następnego dnia.",
-      "У Детковцях народився Piotr Aksienionek. Народження зареєстрували наступного дня.",
+      "В Детковцах родился Piotr Aksienionek. На следующий день сделана запись № 135.",
+      "W Dziatkowcach urodził się Piotr Aksienionek. Następnego dnia sporządzono akt nr 135.",
+      "У Детковцях народився Piotr Aksienionek. Наступного дня зроблено запис № 135.",
     ),
     [3, 14],
     [],
