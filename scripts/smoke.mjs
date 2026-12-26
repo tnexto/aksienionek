@@ -38,11 +38,11 @@ try {
         await contact.getAttribute("href"),
         "mailto:aksenenokdanil@gmail.com",
       );
-      const expected = lang === "pl" ? "Аксенёнок" : "Аксеньонок";
-      assert.equal(
-        await page.locator(".brand").innerText(),
-        lang === "pl" ? "Aksienionek" : "Аксеньонок",
-      );
+      const family = lang === "pl" ? "Aksienionek" : "Аксеньонок";
+      const henryk = lang === "pl" ? "Henryk" : "Генріх Петрович";
+      const anna = lang === "pl" ? "Anna" : "Ганна Іванівна";
+      const annaLast = lang === "pl" ? "Kołodyńska" : "Колодинська";
+      assert.equal(await page.locator(".brand").innerText(), family);
       for (const tab of ["tree", "time", "map", "questions", "docs"]) {
         await page.locator('nav a[href="#' + tab + '"]').click();
         await page
@@ -74,18 +74,41 @@ try {
           );
           assert.equal(await marker.getAttribute("href"), "#questions");
           assert.equal(
-            await page.locator('a[href="#tree/genrik"] small').textContent(),
-            expected,
-          );
-          assert.equal(
             await page.locator(".node.active strong").textContent(),
             "Piotr",
           );
+          for (const [id, name, last] of [
+            ["genrik", henryk, family],
+            ["anna", anna, annaLast],
+          ]) {
+            const node = page.locator(`a[href="#tree/${id}"]`);
+            assert.equal(
+              await node.locator("strong").textContent(),
+              name.split(" ")[0],
+            );
+            assert.equal(await node.locator("small").textContent(), last);
+            await node.click();
+            await page.locator(`a.active[href="#tree/${id}"]`).waitFor();
+            assert.equal(
+              await page.locator("#profile h2").innerText(),
+              name + "\n" + last,
+            );
+            await check();
+          }
+          assert.equal(
+            await page.locator("#profile .aliases p").textContent(),
+            anna + " " + family,
+          );
         }
         if (tab === "time") {
+          const timeline = await page.locator(".timeline").innerText();
+          assert.ok(timeline.includes(henryk + " " + family));
+          assert.ok(timeline.includes(anna + " " + family));
+        }
+        if (tab === "questions") {
           assert.ok(
-            (await page.locator(".timeline").innerText()).includes(
-              "Генрик Петрович " + expected,
+            (await page.locator(".questions").innerText()).includes(
+              anna + " " + annaLast,
             ),
           );
         }
@@ -93,12 +116,30 @@ try {
       }
     }
   }
-  await page.fill("input", "Аксеньонок");
-  await page.locator('.scan img[src$="/27.webp"]').waitFor();
+  for (const name of [
+    "Аксеньонок",
+    "Генрик",
+    "Генріх Аксеньонок",
+    "Henryk Aksienionek",
+    "Ганна Іванівна",
+    "Anna Kołodyńska",
+  ]) {
+    await page.fill("input", name);
+    await page.locator('.scan img[src$="/27.webp"]').waitFor();
+  }
   await page.fill("input", "27");
   assert.equal(await page.locator(".scan").count(), 1);
   await page.locator(".scan").click();
   await page.locator("dialog img").waitFor();
+  for (const [id, name] of [
+    ["genrik", "Генріх Петрович Аксеньонок"],
+    ["anna", "Ганна Іванівна Колодинська"],
+  ]) {
+    assert.equal(
+      (await page.locator(`dialog a[href="#tree/${id}"]`).textContent()).trim(),
+      name,
+    );
+  }
   assert.equal(
     await page.locator("dialog .privacy-note").textContent(),
     "Часть данных скрыта",

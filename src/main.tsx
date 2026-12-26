@@ -79,8 +79,8 @@ function useCopy() {
           day: s.length > 7 ? "numeric" : undefined,
           timeZone: "UTC",
         }).format(new Date(s));
-  const spelling = (value: string | Label) =>
-    typeof value === "string" ? value : value[lang];
+  const spelling = (value: string | Label, locale = lang) =>
+    typeof value === "string" ? value : value[locale];
   return { l, lang, fmt, spelling };
 }
 const photo = (n: number, full = false) =>
@@ -133,13 +133,14 @@ function Avatar({ p }: { p: Person }) {
 }
 function Profile({ p, open }: { p: Person } & Open) {
   const { l, lang, fmt, spelling } = useCopy();
+  const alias = spelling(p.alias ?? "");
   return (
     <aside className="panel profile" id="profile">
       <div className="person-top">
         <Avatar p={p} />
         <div>
           <h2>
-            {p.name}
+            {spelling(p.name)}
             <br />
             {spelling(p.last)}
           </h2>
@@ -189,10 +190,10 @@ function Profile({ p, open }: { p: Person } & Open) {
           )}
         </>
       )}
-      {p.alias && (
+      {alias && (
         <div className="aliases">
           <b>{l("surname")}</b>
-          <p>{spelling(p.alias)}</p>
+          <p>{alias}</p>
         </div>
       )}
       {p.refs.length > 0 && <Links refs={p.refs} />}
@@ -409,7 +410,7 @@ function Diagram({ p }: { p: Person }) {
                 style={{ left: layout[q.id][0], top: layout[q.id][1] }}
               >
                 <Avatar p={q} />
-                <strong>{q.name.split(" ")[0]}</strong>
+                <strong>{spelling(q.name).split(" ")[0]}</strong>
                 <small>{spelling(q.last) || l(q.role)}</small>
                 {q.dates && <span className="years">{q.dates}</span>}
               </a>
@@ -441,15 +442,22 @@ function Docs({ id, open }: { id?: string } & Open) {
     const words = [
       ...Object.values(name),
       ...who.flatMap((p) => [
-        p.name,
-        spelling(p.last),
-        spelling(p.alias ?? ""),
+        ...(Object.keys(langs) as Lang[]).flatMap((locale) => {
+          const name = spelling(p.name, locale);
+          const last = spelling(p.last, locale);
+          return [
+            name + " " + last,
+            name.split(" ")[0] + " " + last,
+            spelling(p.alias ?? "", locale),
+          ];
+        }),
+        p.searchNames,
         p.place,
       ]),
       ...places.filter((a) => a.docs.includes(n)).map((a) => a.name),
       ...events.filter((e) => e[2].includes(n)).map((e) => e[0]),
       n === 16
-        ? "Aleksander Kołodyński Anna Łukianiecówna"
+        ? "Aleksander Kołodyński Anna Łukianiecówna · Ганна Łukianiecówna"
         : n === 18
           ? "Maria Konawka"
           : "",
@@ -490,7 +498,7 @@ function Docs({ id, open }: { id?: string } & Open) {
       </div>
       {p && (
         <a className="chip" href="#docs">
-          {p.name} {spelling(p.last)} <X size={15} />
+          {spelling(p.name)} {spelling(p.last)} <X size={15} />
         </a>
       )}
       {!shown.length && (
@@ -570,7 +578,7 @@ function Viewer({ n, set }: { n: number; set: (n: number) => void }) {
         {event && <span>{event[1][lang]}</span>}
         {related.map((p) => (
           <a href={"#tree/" + p.id} key={p.id} onClick={() => set(0)}>
-            {p.name} {spelling(p.last)} <ArrowRight size={14} />
+            {spelling(p.name)} {spelling(p.last)} <ArrowRight size={14} />
           </a>
         ))}
       </div>

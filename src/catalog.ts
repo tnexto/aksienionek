@@ -5,10 +5,14 @@ export const t = (ru: string, pl: string, uk: string): Label => ({
   pl,
   uk,
 });
-const familyName = "Аксеньонок";
-const genrikName = t(familyName, "Аксенёнок", familyName);
+const nameForms = (uk: string, pl: string) => t(uk, pl, uk);
+const familyName = nameForms("Аксеньонок", "Aksienionek");
+const henryk = nameForms("Генріх Петрович", "Henryk");
+const anna = nameForms("Ганна Іванівна", "Anna");
+const annaLast = nameForms("Колодинська", "Kołodyńska");
+const piotrVariants = "Aksionionek · Aksiemionek · Aksjemionek";
 export const labels = {
-  brand: t(familyName, "Aksienionek", familyName),
+  brand: familyName,
   tree: t("Древо", "Drzewo", "Дерево"),
   time: t("Хронология", "Chronologia", "Хронологія"),
   docs: t("Документы", "Dokumenty", "Документи"),
@@ -106,9 +110,9 @@ export const labels = {
   related: t("К документам", "Do dokumentów", "До документів"),
   photo: t("Фото", "Zdjęcie", "Фото"),
   footer: t(
-    "Имена сохранены в написании источников.",
-    "Zachowano pisownię imion i nazwisk ze źródeł.",
-    "Імена збережено в написанні джерел.",
+    "Написание имён может отличаться от оригинала.",
+    "Pisownia imion i nazwisk może się różnić od oryginału.",
+    "Написання імен і прізвищ може відрізнятися від оригіналу.",
   ),
   familyNote: t(
     "Фамилия и имена детей приведены по списку наследников за 1929 год.",
@@ -179,7 +183,7 @@ export const branches = [
 ];
 export type Person = {
   id: string;
-  name: string;
+  name: string | Label;
   last: string | Label;
   female: boolean;
   branch: number;
@@ -188,6 +192,7 @@ export type Person = {
   born?: string;
   place?: string;
   alias?: string | Label;
+  searchNames?: string;
   docs: number[];
   refs: number[];
   info: Label;
@@ -195,7 +200,7 @@ export type Person = {
 const child = (name: string, female = false): Person => ({
   id: name.toLowerCase().replace("ó", "o"),
   name,
-  last: "Aksienionek",
+  last: familyName.pl,
   female,
   branch: 0,
   role: female ? "daughter" : "son",
@@ -226,7 +231,7 @@ export const people: Person[] = [
     ...child("Aniela", true),
     role: "mother",
     docs: [14, 3],
-    alias: "Анеля",
+    alias: nameForms("Анеля", ""),
     info: t(
       "Жена Adam. В списке наследников названы четыре сына и две дочери.",
       "Żona Adama. W spisie spadkobierców wymieniono czterech synów i dwie córki.",
@@ -241,7 +246,8 @@ export const people: Person[] = [
     born: "1909-07-25",
     dates: "1909",
     place: "Dziatkowce",
-    alias: "Петр Адамович Аксененок · Aksionionek · Aksiemionek · Aksjemionek",
+    alias: nameForms(`Петр Адамович · ${piotrVariants}`, piotrVariants),
+    searchNames: "Петр Адамович Аксененок",
     docs: [14, 3, 7, 1, 2, 12, 15, 24, 27, 5, 8, 9, 13],
     info: t(
       "В польской военной книжке указаны родители Adam и Aniela, белорусский родной язык и римско-католическое вероисповедание.",
@@ -251,11 +257,16 @@ export const people: Person[] = [
   },
   {
     ...child("Anna", true),
-    name: "Анна Ивановна",
-    last: "Колодынская",
+    name: anna,
+    last: annaLast,
     role: "wife",
     dates: "1908 – 1995?",
-    alias: "Аксененок Анна Ивановна · Аксеньонок Ганна Іванівна",
+    alias: nameForms(
+      `${anna.uk} ${familyName.uk}`,
+      `${anna.pl} ${familyName.pl}`,
+    ),
+    searchNames:
+      "Аксененок Анна Ивановна Колодынская · Аксеньонок Ганна Іванівна",
     place: "Шауры",
     docs: [12, 27, 20],
     refs: [],
@@ -269,21 +280,18 @@ export const people: Person[] = [
   { ...child("Maria", true), alias: "Marja" },
   {
     ...child("Genrik"),
-    name: "Генрик",
-    last: genrikName,
+    name: henryk,
+    last: familyName,
     dates: "1951",
     place: "Милюны (?)",
-    alias: t(
-      genrikName.ru + " Генрик Петрович",
-      genrikName.pl + " Генрик Петрович",
-      genrikName.uk + " Генрик Петрович",
-    ),
+    searchNames:
+      "Генрих · Аксеньонок Генрик Петрович · Аксененок Генрик Петрович",
     docs: [27, 22],
     refs: [7],
     info: t(
-      "В свидетельстве о рождении указаны Петр Адамович и Анна Ивановна. Название деревни прочитано предположительно.",
-      "W akcie urodzenia figurują Петр Адамович i Анна Ивановна. Odczyt nazwy wsi jest niepewny.",
-      "У свідоцтві про народження записані Петр Адамович та Анна Ивановна. Назву села прочитано попередньо.",
+      "В свидетельстве о рождении указаны Петр Адамович и Ганна Іванівна. Название деревни прочитано предположительно.",
+      "W akcie urodzenia jako rodzice figurują Piotr i Anna. Odczyt nazwy wsi jest niepewny.",
+      "У свідоцтві про народження вказані Петр Адамович та Ганна Іванівна. Назву села прочитано попередньо.",
     ),
   },
   {
@@ -499,19 +507,19 @@ export const questions = [
   },
   {
     title: t(
-      "Был ли у Анны первый брак?",
+      "Была ли Ганна замужем раньше?",
       "Czy Anna była wcześniej zamężna?",
-      "Чи мала Анна попередній шлюб?",
+      "Чи була Ганна раніше одружена?",
     ),
     text: t(
-      "В акте 1933 года жених — Aleksander Kołodyński. Невесте Anna 25 лет, родители — Jan и Michalina. Фамилия невесты предположительно Łukianiecówna. В 1959 году записана Анна Ивановна Колодынская, 1908 года рождения.",
-      "W akcie z 1933 r. pan młody to Aleksander Kołodyński. Anna miała 25 lat, jej rodzice to Jan i Michalina. Możliwy odczyt nazwiska to Łukianiecówna. W 1959 r. wpisano Анна Ивановна Колодынская, ur. w 1908 r.",
-      "У записі 1933 року наречений — Aleksander Kołodyński. Нареченій Anna 25 років, батьки — Jan і Michalina. Імовірне прізвище — Łukianiecówna. У 1959 році записано Анна Ивановна Колодынская, 1908 року народження.",
+      `В акте 1933 года жених — Aleksander Kołodyński. Невесте Ганне 25 лет, родители — Jan и Michalina. Фамилия невесты предположительно Łukianiecówna. В записи 1959 года указана ${anna.ru} ${annaLast.ru}, 1908 года рождения.`,
+      `W akcie z 1933 r. pan młody to Aleksander Kołodyński. Anna miała 25 lat, jej rodzice to Jan i Michalina. Możliwy odczyt nazwiska to Łukianiecówna. W akcie z 1959 r. figuruje ${anna.pl} ${annaLast.pl}, ur. w 1908 r.`,
+      `У записі 1933 року наречений — Aleksander Kołodyński. Нареченій Ганні 25 років, батьки — Jan і Michalina. Імовірне прізвище — Łukianiecówna. У записі 1959 року вказана ${anna.uk} ${annaLast.uk}, 1908 року народження.`,
     ),
     ask: t(
-      "Известна ли в семье девичья фамилия Анны? Стоит сверить запись о рождении в Шаурах с полным текстом акта № 58.",
+      "Известна ли в семье девичья фамилия Ганны? Стоит сверить запись о рождении в Шаурах с полным текстом акта № 58.",
       "Czy rodzina zna nazwisko panieńskie Anny? Warto porównać akt urodzenia we wsi Szaury z pełnym aktem ślubu nr 58.",
-      "Чи знає родина дівоче прізвище Анни? Варто звірити запис про народження в Шаурах із повним текстом акта № 58.",
+      "Чи знає родина дівоче прізвище Ганни? Варто звірити запис про народження в Шаурах із повним текстом акта № 58.",
     ),
     refs: [],
     docs: [16, 12, 20],
@@ -589,9 +597,9 @@ export const events = [
   [
     "1933-11-14",
     t(
-      "Венчание Aleksander Kołodyński и Anna в Браславе. Связь с семьёй проверяется.",
+      "В Браславе обвенчались Aleksander Kołodyński и Ганна. Связь с семьёй проверяется.",
       "Ślub w Brasławiu. Aleksander Kołodyński i Anna. Związek z rodziną wymaga potwierdzenia.",
-      "Вінчання Aleksander Kołodyński та Anna в Браславі. Зв’язок із родиною перевіряється.",
+      "У Браславі повінчалися Aleksander Kołodyński та Ганна. Зв’язок із родиною перевіряється.",
     ),
     [16],
     [],
@@ -639,9 +647,9 @@ export const events = [
   [
     "1951",
     t(
-      `Родился Генрик Петрович ${genrikName.ru}.`,
-      `Urodził się Генрик Петрович ${genrikName.pl}.`,
-      `Народився Генрик Петрович ${genrikName.uk}.`,
+      `Родился ${henryk.ru} ${familyName.ru}.`,
+      `Urodził się ${henryk.pl} ${familyName.pl}.`,
+      `Народився ${henryk.uk} ${familyName.uk}.`,
     ),
     [27],
     [7],
@@ -669,9 +677,9 @@ export const events = [
   [
     "1995-11-25",
     t(
-      "В Хрустальном умерла Ганна Іванівна Аксеньонок, 87 лет.",
-      "W miejscowości Хрустальне zmarła Ганна Іванівна Аксеньонок w wieku 87 lat.",
-      "У Хрустальному померла Ганна Іванівна Аксеньонок, 87 років.",
+      `В Хрустальном умерла ${anna.ru} ${familyName.ru}, 87 лет.`,
+      `W miejscowości Хрустальне zmarła ${anna.pl} ${familyName.pl} w wieku 87 lat.`,
+      `У Хрустальному померла ${anna.uk} ${familyName.uk}, 87 років.`,
     ),
     [20],
     [],
