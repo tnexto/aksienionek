@@ -50,9 +50,9 @@ try {
           .waitFor();
         await check();
         if (tab === "tree") {
-          assert.equal(await page.locator(".node").count(), 17);
+          assert.equal(await page.locator(".node").count(), 18);
           assert.deepEqual(await page.locator(".stats b").allTextContents(), [
-            "17",
+            "18",
             "7",
             "27",
           ]);
@@ -86,6 +86,11 @@ try {
             ["genrik", henryk, family],
             ["halyna", lang === "pl" ? "Halina" : "Галина Яківна", family],
             ["serhii", lang === "pl" ? "Sergiusz" : "Сергій", family],
+            [
+              "inna",
+              lang === "pl" ? "Inna" : "Інна Ігорівна",
+              lang === "pl" ? "Bereżna" : "Бережна",
+            ],
             ["danil", lang === "pl" ? "Daniel" : "Данил", family],
             [
               "liubov",
@@ -116,7 +121,8 @@ try {
                 genrik: ["serhii", "vitalii"],
                 halyna: ["serhii"],
                 serhii: ["genrik", "halyna", "danil"],
-                danil: ["serhii"],
+                inna: ["danil"],
+                danil: ["serhii", "inna"],
                 liubov: ["vitalii"],
                 vitalii: ["genrik", "liubov"],
                 anna: [],

@@ -189,7 +189,7 @@ export const branches = [
 export const familyReports = [
   { father: "genrik", mother: "halyna", son: "serhii" },
   { father: "genrik", mother: "liubov", son: "vitalii" },
-  { father: "serhii", son: "danil" },
+  { father: "serhii", mother: "inna", son: "danil" },
 ];
 export type Person = {
   id: string;
@@ -322,6 +322,12 @@ export const people: Person[] = [
   },
   reportedPerson("halyna", nameForms("Галина Яківна", "Halina"), "mother"),
   reportedPerson("serhii", nameForms("Сергій", "Sergiusz"), "son"),
+  reportedPerson(
+    "inna",
+    nameForms("Інна Ігорівна", "Inna"),
+    "mother",
+    nameForms("Бережна", "Bereżna"),
+  ),
   reportedPerson("danil", nameForms("Данил", "Daniel"), "son"),
   reportedPerson(
     "liubov",
