@@ -50,7 +50,12 @@ try {
           .waitFor();
         await check();
         if (tab === "tree") {
-          assert.equal(await page.locator(".node").count(), 12);
+          assert.equal(await page.locator(".node").count(), 17);
+          assert.deepEqual(await page.locator(".stats b").allTextContents(), [
+            "17",
+            "7",
+            "27",
+          ]);
           assert.equal(
             await page
               .locator('[data-edge="antoni-jan"]')
@@ -79,9 +84,18 @@ try {
           );
           for (const [id, name, last] of [
             ["genrik", henryk, family],
+            ["halyna", lang === "pl" ? "Halina" : "Галина Яківна", family],
+            ["serhii", lang === "pl" ? "Sergiusz" : "Сергій", family],
+            ["danil", lang === "pl" ? "Daniel" : "Данил", family],
+            [
+              "liubov",
+              lang === "pl" ? "Lubow" : "Любов",
+              lang === "pl" ? "Perminowa" : "Пермінова",
+            ],
+            ["vitalii", lang === "pl" ? "Witalij" : "Віталій", family],
             ["anna", anna, annaLast],
           ]) {
-            const node = page.locator(`a[href="#tree/${id}"]`);
+            const node = page.locator(`.node[href="#tree/${id}"]`);
             assert.equal(
               await node.locator("strong").textContent(),
               name.split(" ")[0],
@@ -93,11 +107,36 @@ try {
               await page.locator("#profile h2").innerText(),
               name + "\n" + last,
             );
+            const relatives = await page
+              .locator('#profile a[href^="#tree/"]')
+              .evaluateAll((links) => links.map((link) => link.hash.slice(6)));
+            assert.deepEqual(
+              relatives,
+              {
+                genrik: ["serhii", "vitalii"],
+                halyna: ["serhii"],
+                serhii: ["genrik", "halyna", "danil"],
+                danil: ["serhii"],
+                liubov: ["vitalii"],
+                vitalii: ["genrik", "liubov"],
+                anna: [],
+              }[id],
+            );
             await check();
           }
           assert.equal(
             await page.locator("#profile .aliases p").textContent(),
             anna + " " + family,
+          );
+          await page.locator(".zoom button:last-child").click();
+          assert.ok(
+            await page
+              .locator(".canvas")
+              .evaluate(
+                (el) =>
+                  el.scrollHeight <= el.clientHeight + 1 &&
+                  el.scrollWidth <= el.clientWidth + 1,
+              ),
           );
         }
         if (tab === "time") {

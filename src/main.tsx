@@ -40,6 +40,7 @@ import "@fontsource-variable/source-serif-4";
 import {
   people,
   branches,
+  familyReports,
   labels,
   events,
   questions,
@@ -134,6 +135,15 @@ function Avatar({ p }: { p: Person }) {
 function Profile({ p, open }: { p: Person } & Open) {
   const { l, lang, fmt, spelling } = useCopy();
   const alias = spelling(p.alias ?? "");
+  const relatives: [string, "father" | "mother" | "son"][] = [];
+  for (const { father, mother, son } of familyReports) {
+    if (p.id === son) {
+      relatives.push([father, "father"]);
+      if (mother) relatives.push([mother, "mother"]);
+    } else if (p.id === father || p.id === mother) {
+      relatives.push([son, "son"]);
+    }
+  }
   return (
     <aside className="panel profile" id="profile">
       <div className="person-top">
@@ -197,6 +207,19 @@ function Profile({ p, open }: { p: Person } & Open) {
         </div>
       )}
       {p.refs.length > 0 && <Links refs={p.refs} />}
+      {relatives.length > 0 && (
+        <div className="links">
+          {relatives.map(([id, role]) => {
+            const relative = people.find((person) => person.id === id)!;
+            return (
+              <a key={id} href={"#tree/" + id}>
+                {l(role)} — {spelling(relative.name)} {spelling(relative.last)}
+                <ArrowRight size={15} />
+              </a>
+            );
+          })}
+        </div>
+      )}
     </aside>
   );
 }
@@ -220,6 +243,11 @@ const layout: Record<string, [number, number]> = {
   albina: [671, 484],
   maria: [790, 484],
   genrik: [487, 653],
+  halyna: [303, 653],
+  liubov: [671, 653],
+  serhii: [395, 822],
+  vitalii: [579, 822],
+  danil: [395, 991],
   "father-walenty": [347, 130],
   jadwiga: [501, 130],
   walenty: [424, 328],
@@ -227,23 +255,30 @@ const layout: Record<string, [number, number]> = {
 function Diagram({ p }: { p: Person }) {
   const { l, spelling } = useCopy();
   const frame = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(852);
+  const [viewport, setViewport] = useState({ width: 852, height: 650 });
   const [zoom, setZoom] = useState(1);
   const [fit, setFit] = useState(false);
+  const linked = p.branch !== 2;
+  const height = linked ? 1072 : 540;
   const scale =
-    Math.min(1.16, fit ? width / 856 : Math.max(0.88, width / 856)) * zoom;
+    Math.min(
+      1.16,
+      fit
+        ? Math.min(viewport.width / 856, viewport.height / height)
+        : Math.max(0.88, viewport.width / 856),
+    ) * zoom;
   const drag = useRef<{
     x: number;
     y: number;
     left: number;
     top: number;
   } | null>(null);
-  const linked = p.branch !== 2;
-  const height = linked ? 734 : 540;
   const group = diagramPeople(p);
   useLayoutEffect(() => {
     const el = frame.current!;
-    const resize = new ResizeObserver(() => setWidth(el.clientWidth));
+    const resize = new ResizeObserver(() =>
+      setViewport({ width: el.clientWidth, height: el.clientHeight }),
+    );
     resize.observe(el);
     return () => resize.disconnect();
   }, []);
@@ -362,6 +397,21 @@ function Diagram({ p }: { p: Person }) {
                     strokeDasharray="6 5"
                   />
                   <path d="M347 314H501M424 314V399M67 431V408Q67 399 76 399H781Q790 399 790 408V431M186 399V431M305 399V431M424 399V431M671 399V431M424 484H550M487 484V600" />
+                  {familyReports.map(({ father, mother, son }) => {
+                    const [x, y] = layout[father];
+                    const [childX, childY] = layout[son];
+                    return (
+                      <g key={son} data-edge={father + "-" + son}>
+                        {mother && (
+                          <>
+                            <path d={`M${x} ${y}H${layout[mother][0]}`} />
+                            <circle cx={childX} cy={y} r="3" fill="#90a494" />
+                          </>
+                        )}
+                        <path d={`M${childX} ${y}V${childY}`} />
+                      </g>
+                    );
+                  })}
                 </>
               ) : (
                 <path d="M347 130H501M424 130V278" />
@@ -747,7 +797,7 @@ function Site({ setLang }: { setLang: (lang: Lang) => void }) {
               </span>
               <span>
                 <Layers3 />
-                {l("generations")} <b>{p.branch === 2 ? 2 : 5}</b>
+                {l("generations")} <b>{p.branch === 2 ? 2 : 7}</b>
               </span>
               <a href="#docs">
                 <Images />

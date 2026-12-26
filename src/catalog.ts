@@ -67,9 +67,14 @@ export const labels = {
     "Зв’язок з основною гілкою не доведено.",
   ),
   hint: t(
-    "Выберите человека, чтобы увидеть его документы.",
-    "Wybierz osobę, aby zobaczyć jej dokumenty.",
-    "Виберіть людину, щоб переглянути її документи.",
+    "Выберите человека, чтобы открыть его карточку.",
+    "Wybierz osobę, aby zobaczyć jej profil.",
+    "Виберіть людину, щоб відкрити її картку.",
+  ),
+  familyReport: t(
+    "Сведения предоставлены семьёй. Документы пока не добавлены.",
+    "Informacje pochodzą od rodziny. Nie dodano jeszcze dokumentów.",
+    "Відомості надала родина. Документи ще не додано.",
   ),
   search: t(
     "Поиск по имени, месту или номеру",
@@ -181,6 +186,11 @@ export const branches = [
   "Jan s. Antoniego",
   "Walenty Aksienionek",
 ];
+export const familyReports = [
+  { father: "genrik", mother: "halyna", son: "serhii" },
+  { father: "genrik", mother: "liubov", son: "vitalii" },
+  { father: "serhii", son: "danil" },
+];
 export type Person = {
   id: string;
   name: string | Label;
@@ -214,6 +224,22 @@ const child = (name: string, female = false): Person => ({
           "Згаданий 1929 року, відсутній у списку 1933 року. Причина невідома.",
         )
       : labels.familyNote,
+});
+const reportedPerson = (
+  id: string,
+  name: Label,
+  role: "mother" | "son",
+  last = familyName,
+): Person => ({
+  id,
+  name,
+  last,
+  female: role === "mother",
+  role,
+  branch: 0,
+  docs: [],
+  refs: [],
+  info: labels.familyReport,
 });
 export const people: Person[] = [
   {
@@ -294,6 +320,16 @@ export const people: Person[] = [
       "У свідоцтві про народження вказані Петр Адамович та Ганна Іванівна. Назву села прочитано попередньо.",
     ),
   },
+  reportedPerson("halyna", nameForms("Галина Яківна", "Halina"), "mother"),
+  reportedPerson("serhii", nameForms("Сергій", "Sergiusz"), "son"),
+  reportedPerson("danil", nameForms("Данил", "Daniel"), "son"),
+  reportedPerson(
+    "liubov",
+    nameForms("Любов", "Lubow"),
+    "mother",
+    nameForms("Пермінова", "Perminowa"),
+  ),
+  reportedPerson("vitalii", nameForms("Віталій", "Witalij"), "son"),
   {
     ...child("Antoni"),
     id: "father-jan",
