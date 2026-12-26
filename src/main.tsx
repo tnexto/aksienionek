@@ -54,10 +54,10 @@ import {
 } from "./catalog";
 import redacted from "./redacted.json";
 import { mapPosition } from "./map";
+import { languages, locales, origin, pageMeta } from "./seo";
 import "./style.css";
 
 const contactEmail = "aksenenokdanil@gmail.com";
-const langs = { ru: "Русский", pl: "Polski", uk: "Українська" };
 const tabs = {
   tree: Network,
   time: ScrollText,
@@ -493,7 +493,7 @@ function Docs({ id, open }: { id?: string } & Open) {
     const words = [
       ...Object.values(name),
       ...who.flatMap((p) => [
-        ...(Object.keys(langs) as Lang[]).flatMap((locale) => {
+        ...locales.flatMap((locale) => {
           const name = spelling(p.name, locale);
           const last = spelling(p.last, locale);
           return [
@@ -737,10 +737,30 @@ function Site({ setLang }: { setLang: (lang: Lang) => void }) {
     return () => window.removeEventListener("hashchange", on);
   }, [tab]);
   useEffect(() => {
+    const { path } = languages[lang];
+    const url = new URL("./" + path, location.href);
+    if (location.pathname !== url.pathname) {
+      history.replaceState(
+        history.state,
+        "",
+        url.pathname + location.search + location.hash,
+      );
+    }
     document.documentElement.lang = lang;
-    document.title = title + " — " + l("brand");
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute("href", origin + path);
+    for (const [key, value] of Object.entries(pageMeta(lang))) {
+      document
+        .querySelector(`meta[name="${key}"],meta[property="${key}"]`)
+        ?.setAttribute("content", value);
+    }
     localStorage.setItem("lang", lang);
-  }, [lang, title]);
+  }, [lang]);
+  useEffect(() => {
+    document.title =
+      tab === "tree" ? languages[lang].title : title + " — " + l("brand");
+  }, [lang, tab, title]);
   return (
     <>
       <header className="top">
@@ -773,9 +793,9 @@ function Site({ setLang }: { setLang: (lang: Lang) => void }) {
               value={lang}
               onChange={(e) => setLang(e.target.value as Lang)}
             >
-              {Object.entries(langs).map(([v, vv]) => (
+              {locales.map((v) => (
                 <option key={v} value={v}>
-                  {vv}
+                  {languages[v].name}
                 </option>
               ))}
             </select>
@@ -812,6 +832,9 @@ function Site({ setLang }: { setLang: (lang: Lang) => void }) {
             <Diagram p={p} />
             <Profile p={p} open={open} />
           </section>
+        )}
+        {tab === "tree" && (
+          <p className="archive-intro">{languages[lang].intro}</p>
         )}
         {tab === "docs" && <Docs id={id} open={open} />}
         {tab === "map" && <Atlas open={open} />}
@@ -857,11 +880,22 @@ function Site({ setLang }: { setLang: (lang: Lang) => void }) {
     </>
   );
 }
+function languageFromPath() {
+  const file = location.pathname.split("/").pop();
+  return locales.find((code) => languages[code].path === file);
+}
 function App() {
   const [lang, setLang] = useState<Lang>(() => {
+    const explicit = languageFromPath();
+    if (explicit && explicit !== "ru") return explicit;
     const v = localStorage.getItem("lang") || navigator.language.slice(0, 2);
-    return Object.hasOwn(langs, v) ? (v as Lang) : "ru";
+    return Object.hasOwn(languages, v) ? (v as Lang) : "ru";
   });
+  useEffect(() => {
+    const restore = () => setLang(languageFromPath() ?? "ru");
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
   return (
     <Context.Provider value={lang}>
       <Site setLang={setLang} />

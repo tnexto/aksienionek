@@ -193,6 +193,12 @@ h1 {
   letter-spacing: -1.6px;
   margin: 9px 0 15px;
 }
+.archive-intro {
+  max-width: 82ch;
+  line-height: 1.65;
+  margin: 24px 0;
+  color: var(--muted);
+}
 .stats {
   gap: 21px;
   font-size: 13px;

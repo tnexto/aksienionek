@@ -34,9 +34,17 @@ npm run dev
 1. Создайте пустой репозиторий на GitHub. Для загрузки из этого каталога задайте свой адрес через `git remote add origin https://github.com/OWNER/aksienionek.git` и отправьте ветвь через `git push -u origin main`.
 2. В Settings → Pages → Build and deployment выберите GitHub Actions.
 3. Откройте Actions → Check and publish archive → Run workflow и выберите main. Проверки на push и pull request не публикуют сайт.
-4. После успешного запуска откройте ссылку из окружения github-pages. При стандартном имени это `https://OWNER.github.io/aksienionek/`. Для повторного выпуска снова запустите workflow вручную.
+4. После успешного запуска проверьте [сайт](https://aksienionek.tnexto.com/). Для повторного выпуска снова запустите workflow вручную.
 
 Сборка использует относительные пути и навигацию по хешу. Настраивать серверные перенаправления при обновлении страницы не требуется. См. [инструкции Vite](https://vite.dev/guide/static-deploy.html#github-pages) и [документацию GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
+
+## Поиск и языковые версии
+
+При сборке `scripts/seo.mjs` создаёт три HTML-страницы с описанием архива, адресами canonical и hreflang, разметкой WebSite и превью для соцсетей. В [sitemap.xml](https://aksienionek.tnexto.com/sitemap.xml) включены главная страница на русском, `pl.html` и `uk.html`. Вкладки и карточки людей открываются по хешу внутри этих страниц. Переключатель языка сохраняет выбранную карточку. На главной при запуске JavaScript учитывается сохранённый язык или язык браузера.
+
+Домен, заголовки и тексты находятся в `src/seo.ts`. При смене домена обновите `origin` и пересоберите сайт. Для проверки используйте `npm run build` и `npm run smoke`.
+
+Индексация текста разрешена, поэтому имена из дерева могут появиться в поиске. Для изображений задано `noimageindex`, в [robots.txt](https://aksienionek.tnexto.com/robots.txt) запрещён обход `/photos/`. Эти инструкции для роботов не ограничивают доступ к файлам по прямой ссылке.
 
 ## Материалы и обновления
 

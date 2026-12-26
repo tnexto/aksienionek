@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
+import { languages, locales, origin } from "../src/seo.ts";
 const server = await preview({
   base: "/aksienionek/",
   preview: { host: "127.0.0.1", port: 4178 },
@@ -8,6 +9,56 @@ const server = await preview({
 let browser;
 try {
   browser = await chromium.launch({ channel: "chrome", headless: true });
+  const base = server.resolvedUrls.local[0];
+  const staticPage = await browser.newPage({ javaScriptEnabled: false });
+  const robots = await (
+    await staticPage.request.get(base + "robots.txt")
+  ).text();
+  assert.ok(robots.includes("Disallow: /photos/"));
+  assert.ok(robots.includes("Sitemap: " + origin + "sitemap.xml"));
+  const sitemap = await (
+    await staticPage.request.get(base + "sitemap.xml")
+  ).text();
+  assert.deepEqual(
+    Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (match) => match[1]),
+    locales.map((code) => origin + languages[code].path),
+  );
+  for (const lang of locales) {
+    const { path, title, description, intro } = languages[lang];
+    await staticPage.goto(base + path);
+    assert.equal(await staticPage.locator("html").getAttribute("lang"), lang);
+    assert.equal(await staticPage.title(), title);
+    assert.equal(
+      await staticPage.locator(".archive-intro").textContent(),
+      intro,
+    );
+    const attr = (selector, key) =>
+      staticPage.locator(selector).getAttribute(key);
+    assert.equal(
+      await attr('meta[name="robots"]', "content"),
+      "index,follow,noimageindex",
+    );
+    assert.equal(
+      await attr('meta[name="description"]', "content"),
+      description,
+    );
+    assert.equal(await attr('link[rel="canonical"]', "href"), origin + path);
+    assert.equal(
+      await attr('meta[property="og:image"]', "content"),
+      origin + "lake.webp",
+    );
+    for (const code of locales) {
+      assert.equal(
+        await attr(`link[hreflang="${code}"]`, "href"),
+        origin + languages[code].path,
+      );
+    }
+    const json = await staticPage
+      .locator('script[type="application/ld+json"]')
+      .textContent();
+    assert.equal(JSON.parse(json).url, origin);
+  }
+  await staticPage.close();
   const failures = [];
   const page = await browser.newPage({ locale: "ru-RU" });
   page.setDefaultTimeout(5000);
@@ -26,8 +77,14 @@ try {
   for (const width of [1440, 1024, 390, 320]) {
     await page.setViewportSize({ width, height: 880 });
     for (const lang of ["pl", "uk", "ru"]) {
+      const hash = new URL(page.url()).hash;
       await page.selectOption(".lang select", lang);
       await page.locator('html[lang="' + lang + '"]').waitFor();
+      assert.equal(page.url(), base + languages[lang].path + hash);
+      assert.equal(
+        await page.locator('link[rel="canonical"]').getAttribute("href"),
+        origin + languages[lang].path,
+      );
       assert.equal(
         await page.locator(".lang span").innerText(),
         lang.toUpperCase(),
@@ -50,6 +107,7 @@ try {
           .waitFor();
         await check();
         if (tab === "tree") {
+          assert.equal(await page.title(), languages[lang].title);
           assert.equal(await page.locator(".node").count(), 18);
           assert.deepEqual(await page.locator(".stats b").allTextContents(), [
             "18",

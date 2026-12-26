@@ -4,7 +4,7 @@
   "description": "Aksienionek family archive · PL / RU / UK",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/photos.mjs && tsc && vite build",
+    "build": "node scripts/photos.mjs && tsc && vite build && node scripts/seo.mjs",
     "test": "node --test scripts/catalog.test.mjs",
     "preview": "vite preview",
     "photos": "node scripts/photos.mjs",
