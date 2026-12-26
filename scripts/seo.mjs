@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { languages, locales, origin, pageMeta } from "../src/seo.ts";
 
 // Keep all entry points beside index.html so the relative asset URLs and
@@ -50,11 +50,13 @@ for (const lang of locales) {
   await writeFile(
     "dist/" + (path || "index.html"),
     template
-      .replace('<html lang="ru">', `<html lang="${lang}">`)
+      .replace('<html lang="pl">', `<html lang="${lang}">`)
       .replace("<!-- archive-head -->", head.join("\n    "))
       .replace("<!-- archive-intro -->", body),
   );
 }
+// Keep existing Polish links working with the home page as their canonical URL.
+await copyFile("dist/index.html", "dist/pl.html");
 
 await writeFile(
   "dist/sitemap.xml",

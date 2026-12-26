@@ -73,7 +73,16 @@ try {
       ),
       "Overflow: " + page.url(),
     );
-  await page.goto(server.resolvedUrls.local[0] + "#tree/piotr");
+  await page.goto(base + "#tree/piotr");
+  assert.equal(await page.locator(".lang select").inputValue(), "pl");
+  assert.equal(page.url(), base + "#tree/piotr");
+  await page.selectOption(".lang select", "ru");
+  await page.locator('html[lang="ru"]').waitFor();
+  await page.goto(base + "#tree/piotr");
+  assert.equal(await page.locator(".lang select").inputValue(), "ru");
+  await page.goto(base + "pl.html#tree/piotr");
+  assert.equal(await page.locator(".lang select").inputValue(), "pl");
+  await page.waitForURL(base + "#tree/piotr");
   for (const width of [1440, 1024, 390, 320]) {
     await page.setViewportSize({ width, height: 880 });
     for (const lang of ["pl", "uk", "ru"]) {

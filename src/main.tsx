@@ -54,7 +54,7 @@ import {
 } from "./catalog";
 import redacted from "./redacted.json";
 import { mapPosition } from "./map";
-import { languages, locales, origin, pageMeta } from "./seo";
+import { defaultLang, languages, locales, origin, pageMeta } from "./seo";
 import "./style.css";
 
 const contactEmail = "aksenenokdanil@gmail.com";
@@ -67,7 +67,7 @@ const tabs = {
 };
 type Tab = keyof typeof tabs;
 const defaults = ["piotr", "jan", "walenty"];
-const Context = createContext<Lang>("ru");
+const Context = createContext<Lang>(defaultLang);
 function useCopy() {
   const lang = useContext(Context);
   const l = (k: keyof typeof labels) => labels[k][lang];
@@ -882,17 +882,19 @@ function Site({ setLang }: { setLang: (lang: Lang) => void }) {
 }
 function languageFromPath() {
   const file = location.pathname.split("/").pop();
+  if (!file) return;
+  if (file === "pl.html") return "pl";
   return locales.find((code) => languages[code].path === file);
 }
 function App() {
   const [lang, setLang] = useState<Lang>(() => {
     const explicit = languageFromPath();
-    if (explicit && explicit !== "ru") return explicit;
-    const v = localStorage.getItem("lang") || navigator.language.slice(0, 2);
-    return Object.hasOwn(languages, v) ? (v as Lang) : "ru";
+    if (explicit) return explicit;
+    const saved = localStorage.getItem("lang");
+    return locales.find((code) => code === saved) ?? defaultLang;
   });
   useEffect(() => {
-    const restore = () => setLang(languageFromPath() ?? "ru");
+    const restore = () => setLang(languageFromPath() ?? defaultLang);
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, []);

@@ -1,10 +1,11 @@
 import type { Lang } from "./catalog";
 
 export const origin = "https://aksienionek.tnexto.com/";
+export const defaultLang: Lang = "pl";
 export const languages = {
   ru: {
     name: "Русский",
-    path: "",
+    path: "ru.html",
     locale: "ru_RU",
     title: "Аксеньонок (Aksienionek) — древо семьи из Браславщины",
     description:
@@ -14,7 +15,7 @@ export const languages = {
   },
   pl: {
     name: "Polski",
-    path: "pl.html",
+    path: "",
     locale: "pl_PL",
     title: "Aksienionek — drzewo genealogiczne rodziny z Brasławszczyzny",
     description:
